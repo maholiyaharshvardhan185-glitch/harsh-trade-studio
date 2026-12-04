@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ColorType, CrosshairMode, createChart,
@@ -7,7 +8,7 @@ import {
   PALETTES, fetchCandles, simulate, mergeCandles, jiggle, heikinAshi,
   sma, ema, bollinger, rsi, macd, fmt, withAlpha,
   type Candle, type ChartType, type ThemeName, type SymbolInfo, type Timeframe, type Indicators, type Pt,
-} from '../lib/core';
+} from './core';
 
 export type Cmd = { name: 'in' | 'out' | 'reset' | 'latest'; n: number };
 export type Tool = 'none' | 'hline' | 'trend';
@@ -80,7 +81,6 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
 
   const indKey = JSON.stringify(ind);
 
-  // 1. Create the chart once.
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
@@ -134,12 +134,10 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
       mainRef.current = null;
       seriesRef.current = [];
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => { pending.current = null; }, [tool]);
 
-  // 2. Theme colors.
   useEffect(() => {
     const p = PALETTES[theme];
     chartRef.current?.applyOptions({
@@ -151,7 +149,6 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
     });
   }, [theme]);
 
-  // 3. Time axis format.
   useEffect(() => {
     chartRef.current?.applyOptions({
       localization: { timeFormatter: makeFormatter(tf.sec >= 86400) },
@@ -159,7 +156,6 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
     });
   }, [tf.sec]);
 
-  // 4. Load data when symbol / timeframe changes (real first, simulated fallback).
   useEffect(() => {
     let alive = true;
     const ac = new AbortController();
@@ -172,7 +168,6 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
     return () => { alive = false; ac.abort(); };
   }, [symbol.id, tf.id]);
 
-  // 5. Keep updating the latest candle.
   useEffect(() => {
     if (status === 'loading') return;
     const id = setInterval(async () => {
@@ -188,7 +183,6 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
     return () => clearInterval(id);
   }, [status, symbol.id, tf.id]);
 
-  // 6. Clear drawings.
   useEffect(() => {
     if (clearSignal === 0) return;
     hlines.current = [];
@@ -197,7 +191,6 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
     setDrawVer((v) => v + 1);
   }, [clearSignal]);
 
-  // 7. (Re)build all series.
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart || candles.length === 0) return;
@@ -237,7 +230,6 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
     }
     mainRef.current = main;
 
-    // Layout: sub-panels (MACD, RSI) share the bottom of the chart.
     const subs = (ind.macd ? 1 : 0) + (ind.rsi ? 1 : 0);
     const bottomReserved = subs * SUB_H;
     chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.06, bottom: bottomReserved + (volume ? 0.18 : 0.05) } });
@@ -278,7 +270,6 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
       slot++;
     }
 
-    // Restore drawings.
     hlines.current.forEach((price) => main.createPriceLine({ price, color: DRAW_COLOR, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: '' }));
     trends.current.forEach((pair) => {
       const s = add(chart.addLineSeries({ ...lineOpts, color: DRAW_COLOR, lineWidth: 2 }));
@@ -291,10 +282,8 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
     } else if (range) {
       chart.timeScale().setVisibleLogicalRange(range);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [candles, chartType, theme, volume, indKey, symbol.dec, drawVer]);
 
-  // 8. Zoom / reset commands.
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart || cmd.n === 0) return;
@@ -306,7 +295,6 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
     const mid = (r.from + r.to) / 2;
     const half = ((r.to - r.from) / 2) * (cmd.name === 'in' ? 0.7 : 1.4);
     ts.setVisibleLogicalRange({ from: mid - half, to: mid + half });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cmd.n]);
 
   const idx = hover !== null && hover < candles.length ? hover : candles.length - 1;
@@ -341,4 +329,3 @@ export default function Chart({ symbol, tf, chartType, theme, volume, ind, tool,
     </div>
   );
 }
-
