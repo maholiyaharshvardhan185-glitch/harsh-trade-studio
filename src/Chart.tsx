@@ -31,7 +31,7 @@ import {
   type Timeframe,
   type Indicators,
   type Pt,
-} from '../lib/core';
+} from './core';
 
 export type Cmd = {
   name: 'in' | 'out' | 'reset' | 'latest';
@@ -67,7 +67,7 @@ const lineOpts = {
 };
 
 const L = (items: Pt[]) =>
-  items.map((item) => ({
+  items.map((item: Pt) => ({
     time: item.time as UTCTimestamp,
     value: item.value,
   }));
@@ -162,7 +162,7 @@ export default function Chart({
   const byTime = useMemo(() => {
     const map = new Map<number, number>();
 
-    candles.forEach((candle, index) => {
+    candles.forEach((candle: Candle, index: number) => {
       map.set(candle.time, index);
     });
 
@@ -277,7 +277,7 @@ export default function Chart({
 
         if (first.time === point.time) return;
 
-        const pair =
+        const pair: TrendPt[] =
           first.time < point.time
             ? [first, point]
             : [point, first];
@@ -363,7 +363,7 @@ export default function Chart({
       500,
       controller.signal
     )
-      .then((data) => {
+      .then((data: Candle[]) => {
         if (!alive) return;
 
         setCandles(data);
@@ -474,7 +474,7 @@ export default function Chart({
         ? heikinAshi(candles)
         : candles;
 
-    const ohlc = display.map((candle) => ({
+    const ohlc = display.map((candle: Candle) => ({
       time: candle.time as UTCTimestamp,
       open: candle.open,
       high: candle.high,
@@ -482,7 +482,7 @@ export default function Chart({
       close: candle.close,
     }));
 
-    const closes = display.map((candle) => ({
+    const closes = display.map((candle: Candle) => ({
       time: candle.time as UTCTimestamp,
       value: candle.close,
     }));
@@ -570,7 +570,7 @@ export default function Chart({
       );
 
       volumeSeries.setData(
-        candles.map((candle) => ({
+        candles.map((candle: Candle) => ({
           time: candle.time as UTCTimestamp,
           value: candle.volume,
           color: withAlpha(
@@ -666,7 +666,7 @@ export default function Chart({
       );
 
       histogram.setData(
-        values.map((item) => ({
+        values.map((item: any) => ({
           time: item.time as UTCTimestamp,
           value: item.hist,
           color: item.hist >= 0
@@ -683,7 +683,7 @@ export default function Chart({
           lineWidth: 1,
         })
       ).setData(
-        values.map((item) => ({
+        values.map((item: any) => ({
           time: item.time as UTCTimestamp,
           value: item.macd,
         }))
@@ -697,7 +697,7 @@ export default function Chart({
           lineWidth: 1,
         })
       ).setData(
-        values.map((item) => ({
+        values.map((item: any) => ({
           time: item.time as UTCTimestamp,
           value: item.signal,
         }))
